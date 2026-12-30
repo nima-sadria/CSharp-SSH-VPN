@@ -1,25 +1,36 @@
-## Description : 
-A program to use SSH protocol as a VPN, it works simply by start SSH session on port 9000 and set local ip in windows proxy...
+﻿# SSH VPN 3.0
 
-## Screenshots : 
-![image](https://github.com/omidmousavi/CSharp-SSH-VPN/assets/67155909/12b72ac7-92f6-47be-bdd5-abcabfc9458c)
-![image](https://github.com/omidmousavi/CSharp-SSH-VPN/assets/67155909/21a80309-2760-46df-b94c-bab82cce845d)
+Windows x64 WinForms client for SSH forwarding and optional Shadowsocks UDP.
+See Readme.txt for connection modes, profile storage and operational details.
 
-## Download compiled exe : 
-| Version | Donwload |
-|---------|----------|
-| V 1.0.0 | [Donwload](https://github.com/omidmousavi/csharp-ssh-vpn/raw/master/ssh-vpn/bin/Debug/v1.0.0.rar) |
-| V 2.0.0 | [Donwload](https://github.com/omidmousavi/csharp-ssh-vpn/raw/master/ssh-vpn/bin/Debug/v2.0.0.rar) |
+## Build
 
-## Ignored hosts :
-You can add this ignored host list to your proxy setting. it is suggested to use for more security and better performance...
-[Click to see](https://github.com/omidmousavi/CSharp-SSH-VPN/blob/master/ssh-vpn/ignored-host.txt)
+For each release, update Version and Notes together in ssh-vpn/Properties/AssemblyInfo.cs.
+About displays the embedded notes. The installer and archive names use the compiled assembly version.
 
-## How to buy server :
-https://github.com/iranxray/hope/blob/main/buy-server.md
+On Windows with .NET Framework 4.8 and PowerShell, extract the following archives into separate directories.
 
-## How to config server (With Segaro) :
-https://telegra.ph/How-to-create-a-user-and-use-SSH-Proxy-with-iSegaro-07-07
+- [sing-box 1.14.12 windows-amd64](https://github.com/SagerNet/sing-box/releases/download/v1.14.12/sing-box-1.14.12-windows-amd64.zip)
+- [WiX 3.14.1](https://www.nuget.org/packages/WiX/3.14.1) from NuGet (extract the nupkg as ZIP)
 
-## Learn more about filtering...
-https://github.com/iranxray/hope
+Pass the directory containing sing-box.exe and the one containing candle.exe and light.exe.
+
+    .\Build.ps1 -Engine C:\tools\sing-box-1.14.12-windows-amd64 -WixTools C:\tools\wix\tools
+
+The release directory contains an unpacked client, a portable ZIP and an unsigned MSI.
+Visual Studio builds of the solution also need the pinned engine next to the EXE.
+When updating the engine, verify its release digest and update the executable digest in Build.ps1 and Tunnel.cs.
+
+## Smoke checks
+
+Run these from the source root in PowerShell after building. Local forwarding tests require Python with Paramiko and the Windows OpenSSH client. They use a temporary local SSH server and mock the HTTP response.
+
+    $compiler = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+    & $compiler /nologo /codepage:65001 /platform:x64 /r:System.Security.dll /r:System.Web.Extensions.dll /out:Smoke.exe Smoke.cs ssh-vpn\Profiles.cs ssh-vpn\Tunnel.cs
+    .\Smoke.exe
+    foreach ($mode in 'proxy','vpn','udp') { & .\release\portable\sing-box.exe check -c "$mode.json" }
+    & $compiler /nologo /platform:x64 /r:System.Security.dll /r:System.Web.Extensions.dll /out:LocalTest.exe LocalTest.cs ssh-vpn\Profiles.cs ssh-vpn\Tunnel.cs
+    Copy-Item .\release\portable\sing-box.exe .
+    python test_local.py
+
+For a real VPN test use an isolated Windows machine, confirm the TUN adapter and IPv4/IPv6 routes, test DNS, TCP and optional UDP with an authorized server, then disconnect and verify route cleanup. Test proxy restoration with an existing manual proxy setting. Exit from the tray before uninstalling.

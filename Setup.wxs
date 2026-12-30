@@ -1,0 +1,41 @@
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="SSH VPN" Language="1033" Version="$(var.Version)" Manufacturer="Sadria" UpgradeCode="54189C7C-692B-427C-A927-AC6B8675EFA5">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version is installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Icon Id="App.ico" SourceFile="ssh-vpn\vpn-icon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="App.ico" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLDIR" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch SSH VPN" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WixShellExecTarget" Value="[#Client]" />
+    <CustomAction Id="LaunchClient" BinaryKey="WixCA" DllEntry="WixShellExec" Impersonate="yes" Return="ignore" />
+    <UI>
+      <UIRef Id="WixUI_InstallDir" />
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="10">NOT Installed AND NOT PATCH</Publish>
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="10">1</Publish>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchClient" Order="1">WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed</Publish>
+    </UI>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramMenuFolder" />
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLDIR" Name="Sadria SSH VPN">
+          <Component Id="App" Guid="421EC523-508B-41C7-9332-31C1640779AA" Win64="yes">
+            <File Id="Client" Source="$(var.Dist)\SSH-VPN.exe" KeyPath="yes">
+              <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="SSH VPN" WorkingDirectory="INSTALLDIR" Advertise="yes" Icon="App.ico" />
+            </File>
+            <File Id="License" Source="$(var.Dist)\sing-box-LICENSE.txt" />
+            <File Id="Notes" Source="$(var.Dist)\Readme.txt" />
+          </Component>
+          <Component Id="Engine" Guid="DD6230C8-97DC-4F55-A9A5-5BB65D1D88D3" Win64="yes">
+            <File Id="Core" Source="$(var.Dist)\sing-box.exe" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Main" Title="SSH VPN" Level="1">
+      <ComponentRef Id="App" />
+      <ComponentRef Id="Engine" />
+    </Feature>
+  </Product>
+</Wix>

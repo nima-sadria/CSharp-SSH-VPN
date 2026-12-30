@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -32,5 +32,16 @@ using System.Runtime.InteropServices;
 // You can specify all the values or you can default the Build and Revision Numbers 
 // by using the '*' as shown below:
 // [assembly: AssemblyVersion("1.0.*")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion(ssh_vpn.Release.Version + ".0")]
+[assembly: AssemblyFileVersion(ssh_vpn.Release.Version + ".0")]
+
+namespace ssh_vpn
+{
+    internal static class Release
+    {
+        // Update this pair together for every release.
+        public const string Version = "3.0.5";
+        public const string Notes =
+            "Look for the new glass shield in the system tray, title bar and Start menu. The icon includes 11 sizes for sharper edges at different display scales.";
+    }
+}
